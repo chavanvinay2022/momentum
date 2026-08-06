@@ -49,6 +49,7 @@ export async function addTask(
     .single();
 
   if (taskError || !task) {
+    console.error("[addTask] tasks insert failed:", taskError);
     return { error: "Couldn't save the task. Try again." };
   }
 
@@ -62,6 +63,7 @@ export async function addTask(
 
   const { error: stepsError } = await supabase.from("steps").insert(stepRows);
   if (stepsError) {
+    console.error("[addTask] steps insert failed:", stepsError);
     return { error: "Task saved, but its steps failed to save. Try refreshing." };
   }
 
@@ -182,6 +184,7 @@ export async function generatePlan(
     .single();
 
   if (planError || !plan) {
+    console.error("[generatePlan] daily_plans upsert failed:", planError);
     return { error: "Couldn't save the plan. Try again." };
   }
 
@@ -198,6 +201,7 @@ export async function generatePlan(
       })),
     );
     if (itemsError) {
+      console.error("[generatePlan] plan_items insert failed:", itemsError);
       return { error: "Plan built, but couldn't save its steps. Try refreshing." };
     }
   }
