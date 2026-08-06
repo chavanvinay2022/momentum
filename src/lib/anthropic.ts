@@ -3,7 +3,10 @@ import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-const MODEL = "claude-opus-5";
+// Cheapest current model — swap to "claude-opus-5" for better breakdown
+// quality once cost isn't a concern. Haiku doesn't support the `effort`
+// param (errors if set), so it's omitted from both calls below.
+const MODEL = "claude-haiku-4-5";
 
 export type StepDraft = { title: string; estimateMinutes: number };
 export type BreakdownResult = { steps: StepDraft[]; assumption: string };
@@ -50,7 +53,6 @@ export async function breakDownTask(
     model: MODEL,
     max_tokens: 1500,
     output_config: {
-      effort: "medium",
       format: { type: "json_schema", schema: BREAKDOWN_SCHEMA },
     },
     system: `You break down a busy person's task into a short, momentum-building sequence of concrete steps. This person has little spare time, so steps must be genuinely specific to what they described, not generic filler like "gather materials" or "review your work". Use any context or deadline given to shape the steps' real content.
@@ -124,7 +126,6 @@ export async function pickTodaysPlan(
     model: MODEL,
     max_tokens: 1500,
     output_config: {
-      effort: "medium",
       format: { type: "json_schema", schema: PLAN_SCHEMA },
     },
     system: `You are a daily planning assistant for someone with limited free time. Given a pool of pending task-steps (each tagged with whether its parent task is overdue, stalled, or active) and a total number of minutes available today, choose and order a realistic subset that fits within the time budget.
