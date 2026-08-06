@@ -1,0 +1,550 @@
+@import "tailwindcss";
+
+:root {
+  --background: #14171f;
+  --foreground: #edeff4;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-plex-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* ---------------------------------------------------------------------
+ * Momentum design system — dark theme, amber accent, Fraunces/Inter/
+ * IBM Plex Mono. Scoped under .momentum-app so other surfaces (e.g. the
+ * auth pages) can opt in without inheriting these tokens by accident.
+ * ------------------------------------------------------------------- */
+.momentum-app {
+  --bg: #14171f;
+  --surface: #1c202b;
+  --surface-hi: #262c3a;
+  --border: #2c3242;
+  --text: #edeff4;
+  --text-muted: #8b92a5;
+  --text-dim: #5c6478;
+  --amber: #e8a33d;
+  --amber-dim: rgba(232, 163, 61, 0.14);
+  --teal: #4fb0a5;
+  --teal-dim: rgba(79, 176, 165, 0.14);
+  --red: #e2604f;
+  --red-dim: rgba(226, 96, 79, 0.14);
+  --radius: 14px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 28px 20px 60px;
+  box-sizing: border-box;
+}
+.momentum-app * {
+  box-sizing: border-box;
+}
+.m-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.m-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.m-title {
+  font-family: var(--font-fraunces), serif;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.m-title span {
+  color: var(--amber);
+}
+.m-sub {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.m-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--amber);
+  color: #1a1206;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease;
+  font-family: inherit;
+}
+.m-add-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.m-add-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+.m-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+  background: var(--surface);
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  width: fit-content;
+}
+.m-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.m-tab.active {
+  background: var(--surface-hi);
+  color: var(--text);
+}
+.m-tab:hover:not(.active) {
+  color: var(--text);
+}
+
+.m-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.m-grid-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.m-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+.m-stat-num {
+  font-family: var(--font-fraunces), serif;
+  font-size: 26px;
+  font-weight: 600;
+}
+.m-stat-label {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.m-alert-block {
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border: 1px solid;
+}
+.m-alert-block.overdue {
+  background: var(--red-dim);
+  border-color: rgba(226, 96, 79, 0.35);
+}
+.m-alert-block.stalled {
+  background: var(--amber-dim);
+  border-color: rgba(232, 163, 61, 0.35);
+}
+.m-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-bottom: 8px;
+}
+.m-alert-title.overdue {
+  color: #f0897a;
+}
+.m-alert-title.stalled {
+  color: var(--amber);
+}
+.m-alert-item {
+  font-size: 13px;
+  color: var(--text);
+  padding: 4px 0;
+  display: flex;
+  justify-content: space-between;
+}
+.m-alert-item span.meta {
+  color: var(--text-muted);
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 11.5px;
+}
+
+.m-section-title {
+  font-family: var(--font-fraunces), serif;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 26px 0 12px;
+}
+
+.m-task {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+.m-task-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.m-task-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+.m-task-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 5px;
+}
+.m-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.m-badge.overdue {
+  background: var(--red-dim);
+  color: #f0897a;
+}
+.m-badge.stalled {
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+.m-badge.active {
+  background: var(--teal-dim);
+  color: var(--teal);
+}
+.m-task-del {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 4px;
+}
+.m-task-del:hover {
+  color: var(--red);
+}
+
+.m-chain {
+  display: flex;
+  gap: 5px;
+  margin: 12px 0 4px;
+}
+.m-chain-node {
+  flex: 1;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.m-chain-node.done {
+  background: var(--teal);
+}
+.m-chain-node.next {
+  background: var(--amber);
+}
+
+.m-steps {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.m-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+}
+.m-step:hover {
+  background: var(--surface-hi);
+}
+.m-step-title {
+  font-size: 13.5px;
+  flex: 1;
+  color: var(--text);
+}
+.m-step-title.done {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+.m-step-time {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.m-assumption {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  margin-top: 10px;
+  font-style: italic;
+}
+
+.m-empty {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--text-muted);
+}
+.m-empty svg {
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+.m-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 16, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 20px;
+}
+.m-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  width: 100%;
+  max-width: 460px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.m-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.m-modal-head h3 {
+  font-family: var(--font-fraunces), serif;
+  font-size: 19px;
+  margin: 0;
+}
+.m-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.m-field {
+  margin-bottom: 14px;
+}
+.m-field label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.m-field input,
+.m-field textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  resize: vertical;
+}
+.m-field input:focus,
+.m-field textarea:focus {
+  outline: none;
+  border-color: var(--amber);
+}
+.m-submit {
+  width: 100%;
+  background: var(--amber);
+  color: #1a1206;
+  border: none;
+  font-weight: 600;
+  padding: 11px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-family: inherit;
+}
+.m-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.m-error-text {
+  color: #f0897a;
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+
+.m-plan-setup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.m-plan-setup input {
+  width: 80px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 10px;
+  color: var(--text);
+  font-family: inherit;
+}
+.m-plan-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+}
+.m-plan-item:hover {
+  border-color: var(--amber);
+}
+.m-plan-item-main {
+  flex: 1;
+}
+.m-plan-item-task {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-plex-mono), monospace;
+}
+.m-plan-item-step {
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 2px;
+  color: var(--text);
+}
+.m-plan-item-step.done {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+.m-plan-reason {
+  font-size: 10.5px;
+  color: var(--amber);
+  background: var(--amber-dim);
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.m-plan-summary {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Auth pages — centered card, reuses the .m-modal surface styling. */
+.m-auth-wrap {
+  min-height: calc(100vh - 88px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.m-auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 26px;
+  width: 100%;
+  max-width: 360px;
+}
+.m-auth-head {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.m-link-btn {
+  width: 100%;
+  text-align: center;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 16px;
+  padding: 4px;
+}
+.m-link-btn:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.m-status-text {
+  color: var(--teal);
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+
+.spin {
+  animation: m-spin 1s linear infinite;
+}
+@keyframes m-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
