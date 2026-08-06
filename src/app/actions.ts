@@ -27,7 +27,12 @@ export async function addTask(
   let breakdown;
   try {
     breakdown = await breakDownTask(title, context, deadline || null);
-  } catch {
+  } catch (err) {
+    console.error(
+      "[addTask] breakDownTask threw:",
+      err instanceof Error ? err.message : err,
+      err instanceof Error ? err.stack : undefined,
+    );
     return { error: "Couldn't break this down right now. Try again in a moment." };
   }
 
@@ -149,7 +154,12 @@ export async function generatePlan(
       })),
       minutes,
     );
-  } catch {
+  } catch (err) {
+    console.error(
+      "[generatePlan] pickTodaysPlan threw:",
+      err instanceof Error ? err.message : err,
+      err instanceof Error ? err.stack : undefined,
+    );
     return { error: "Couldn't build a plan right now. Try again in a moment." };
   }
 
