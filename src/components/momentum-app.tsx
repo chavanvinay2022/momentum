@@ -4,6 +4,7 @@ import {
   useActionState,
   useEffect,
   useMemo,
+  useOptimistic,
   useRef,
   useState,
   useTransition,
@@ -28,6 +29,38 @@ type Tab = "dashboard" | "tasks" | "plan";
 
 const EMPTY_STATE: ActionState = { error: null };
 
+function toggleStepStatus(status: "pending" | "done") {
+  return status === "done" ? "pending" : "done";
+}
+
+function optimisticToggleInTasks(state: TaskRow[], stepId: string): TaskRow[] {
+  return state.map((t) => ({
+    ...t,
+    steps: t.steps.map((s) =>
+      s.id === stepId ? { ...s, status: toggleStepStatus(s.status) } : s,
+    ),
+  }));
+}
+
+function optimisticToggleInPlan(
+  state: DailyPlan | null,
+  stepId: string,
+): DailyPlan | null {
+  if (!state) return state;
+  return {
+    ...state,
+    items: state.items.map((it) =>
+      it.step?.id === stepId
+        ? { ...it, step: { ...it.step, status: toggleStepStatus(it.step.status) } }
+        : it,
+    ),
+  };
+}
+
+function optimisticRemoveTask(state: TaskRow[], taskId: string): TaskRow[] {
+  return state.filter((t) => t.id !== taskId);
+}
+
 export function MomentumApp({
   userEmail,
   tasks,
@@ -40,6 +73,18 @@ export function MomentumApp({
   const [tab, setTab] = useState<Tab>("dashboard");
   const [showAdd, setShowAdd] = useState(false);
   const [, startTransition] = useTransition();
+
+  const [optimisticTasks, applyOptimisticTaskEdit] = useOptimistic(
+    tasks,
+    (state, edit: { type: "toggle"; stepId: string } | { type: "remove"; taskId: string }) =>
+      edit.type === "toggle"
+        ? optimisticToggleInTasks(state, edit.stepId)
+        : optimisticRemoveTask(state, edit.taskId),
+  );
+  const [optimisticPlan, applyOptimisticPlanToggle] = useOptimistic(
+    plan,
+    optimisticToggleInPlan,
+  );
 
   const addFormRef = useRef<HTMLFormElement>(null);
   const [addState, addAction, addPending] = useActionState(
@@ -68,7 +113,7 @@ export function MomentumApp({
   }, [planPending, planState]);
 
   const { activeTasks, overdue, stalled, totalPendingSteps } = useMemo(() => {
-    const active = tasks.filter((t) => taskStatus(t) !== "done");
+    const active = optimisticTasks.filter((t) => taskStatus(t) !== "done");
     return {
       activeTasks: active,
       overdue: active.filter((t) => taskStatus(t) === "overdue"),
@@ -78,17 +123,20 @@ export function MomentumApp({
         0,
       ),
     };
-  }, [tasks]);
+  }, [optimisticTasks]);
 
   function handleToggleStep(stepId: string) {
-    startTransition(() => {
-      toggleStep(stepId);
+    startTransition(async () => {
+      applyOptimisticTaskEdit({ type: "toggle", stepId });
+      applyOptimisticPlanToggle(stepId);
+      await toggleStep(stepId);
     });
   }
 
   function handleDeleteTask(taskId: string) {
-    startTransition(() => {
-      deleteTask(taskId);
+    startTransition(async () => {
+      applyOptimisticTaskEdit({ type: "remove", taskId });
+      await deleteTask(taskId);
     });
   }
 
@@ -150,7 +198,7 @@ export function MomentumApp({
 
         {tab === "dashboard" && (
           <Dashboard
-            hasTasks={tasks.length > 0}
+            hasTasks={optimisticTasks.length > 0}
             activeCount={activeTasks.length}
             totalPendingSteps={totalPendingSteps}
             overdue={overdue}
@@ -162,7 +210,7 @@ export function MomentumApp({
 
         {tab === "tasks" && (
           <TaskList
-            tasks={tasks}
+            tasks={optimisticTasks}
             onToggleStep={handleToggleStep}
             onDelete={handleDeleteTask}
             onAdd={() => setShowAdd(true)}
@@ -171,7 +219,7 @@ export function MomentumApp({
 
         {tab === "plan" && (
           <PlanView
-            plan={plan}
+            plan={optimisticPlan}
             planAction={planAction}
             planPending={planPending}
             planError={planState.error}
