@@ -48,9 +48,21 @@ body {
 .momentum-app * {
   box-sizing: border-box;
 }
-.m-wrap {
-  max-width: 760px;
+.m-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  max-width: 1040px;
   margin: 0 auto;
+}
+@media (max-width: 900px) {
+  .m-layout {
+    flex-direction: column;
+  }
+}
+.m-wrap {
+  flex: 1;
+  min-width: 0;
 }
 .m-header {
   display: flex;
@@ -256,7 +268,12 @@ body {
   background: var(--teal-dim);
   color: var(--teal);
 }
-.m-task-del {
+.m-badge.backlog {
+  background: var(--surface-hi);
+  color: var(--text-muted);
+}
+.m-task-del,
+.m-task-priority {
   background: none;
   border: none;
   color: var(--text-dim);
@@ -265,6 +282,9 @@ body {
 }
 .m-task-del:hover {
   color: var(--red);
+}
+.m-task-priority:hover {
+  color: var(--amber);
 }
 
 .m-chain {
@@ -296,18 +316,52 @@ body {
 .m-step {
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+.m-step-num {
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  width: 16px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.m-step-toggle {
+  display: flex;
+  align-items: center;
   gap: 10px;
   padding: 7px 4px;
   border-radius: 8px;
   cursor: pointer;
   border: none;
   background: transparent;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   text-align: left;
   font-family: inherit;
 }
-.m-step:hover {
+.m-step-toggle:hover {
   background: var(--surface-hi);
+}
+.m-step-arrows {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.m-step-arrow {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 0;
+  line-height: 0;
+}
+.m-step-arrow:hover:not(:disabled) {
+  color: var(--text);
+}
+.m-step-arrow:disabled {
+  opacity: 0.25;
+  cursor: default;
 }
 .m-step-title {
   font-size: 13.5px;
@@ -538,6 +592,129 @@ body {
   color: var(--teal);
   font-size: 12.5px;
   margin-top: 8px;
+}
+
+/* Metrics sidebar — right column, streak + today/yesterday counts. */
+.m-sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.m-sidebar-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+.m-sidebar-streak {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.m-sidebar-streak-num {
+  font-family: var(--font-fraunces), serif;
+  font-size: 28px;
+  font-weight: 700;
+}
+.m-sidebar-label {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.m-sidebar-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 4px 0;
+}
+.m-sidebar-num {
+  font-family: var(--font-plex-mono), monospace;
+  color: var(--text-muted);
+}
+
+.m-motivation-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--amber-dim);
+  border: 1px solid rgba(232, 163, 61, 0.35);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--amber);
+}
+.m-motivation-banner button {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--amber);
+  cursor: pointer;
+}
+
+.m-add-step-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 6px 4px;
+  font-family: inherit;
+}
+.m-add-step-trigger:hover {
+  color: var(--amber);
+}
+.m-add-step-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.m-add-step-form input[name="title"] {
+  flex: 1;
+  min-width: 140px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+}
+.m-add-step-form input[name="estimateMinutes"] {
+  width: 60px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+}
+.m-add-step-submit,
+.m-add-step-cancel {
+  background: var(--surface-hi);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+.m-add-step-submit {
+  background: var(--amber);
+  color: #1a1206;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .spin {

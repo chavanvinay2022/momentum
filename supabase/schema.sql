@@ -153,3 +153,55 @@ create policy "plan_items_update_own" on public.plan_items
   for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "plan_items_delete_own" on public.plan_items
   for delete using (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------------
+-- Migration: backlog status + atomic step reorder RPC
+-- ---------------------------------------------------------------------------
+alter table public.tasks drop constraint if exists tasks_status_check;
+alter table public.tasks add constraint tasks_status_check
+  check (status in ('active', 'done', 'archived', 'backlog'));
+
+-- Swaps a step's order_index with its neighbor in one round trip (avoids the
+-- non-atomicity of two separate client-side updates). security invoker (the
+-- default, stated explicitly) means RLS on steps still applies inside it —
+-- a user can only move their own steps.
+create or replace function public.move_step(step_id uuid, move_direction text)
+returns void
+language plpgsql
+security invoker
+as $$
+declare
+  v_task_id uuid;
+  v_order_index int;
+  v_sibling_id uuid;
+  v_sibling_order_index int;
+begin
+  select task_id, order_index into v_task_id, v_order_index
+  from public.steps where id = step_id;
+
+  if v_task_id is null then
+    return; -- step not found / not visible under RLS
+  end if;
+
+  if move_direction = 'up' then
+    select id, order_index into v_sibling_id, v_sibling_order_index
+    from public.steps
+    where task_id = v_task_id and order_index < v_order_index
+    order by order_index desc limit 1;
+  else
+    select id, order_index into v_sibling_id, v_sibling_order_index
+    from public.steps
+    where task_id = v_task_id and order_index > v_order_index
+    order by order_index asc limit 1;
+  end if;
+
+  if v_sibling_id is null then
+    return; -- already at the boundary
+  end if;
+
+  update public.steps set order_index = v_sibling_order_index where id = step_id;
+  update public.steps set order_index = v_order_index where id = v_sibling_id;
+end;
+$$;
+
+grant execute on function public.move_step(uuid, text) to authenticated;

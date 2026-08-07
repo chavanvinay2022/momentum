@@ -15,13 +15,18 @@ export type TaskRow = {
   notes: string | null;
   deadline: string | null;
   assumption: string | null;
-  status: "active" | "done" | "archived";
+  status: "active" | "done" | "archived" | "backlog";
   created_at: string;
   last_activity_at: string;
   steps: Step[];
 };
 
-export type DerivedTaskStatus = "active" | "overdue" | "stalled" | "done";
+export type DerivedTaskStatus =
+  | "active"
+  | "overdue"
+  | "stalled"
+  | "done"
+  | "backlog";
 
 export type PlanItemRow = {
   id: string;

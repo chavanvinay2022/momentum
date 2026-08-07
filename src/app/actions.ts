@@ -98,6 +98,80 @@ export async function deleteTask(taskId: string) {
   revalidatePath("/");
 }
 
+export async function setTaskPriority(
+  taskId: string,
+  status: "active" | "backlog",
+) {
+  const supabase = await createClient();
+  await supabase.from("tasks").update({ status }).eq("id", taskId);
+  revalidatePath("/");
+}
+
+export async function addStep(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const taskId = String(formData.get("taskId") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const estimateRaw = String(formData.get("estimateMinutes") ?? "").trim();
+  const estimateMinutes = estimateRaw ? Number(estimateRaw) : null;
+
+  if (!title) return { error: "Give the step a title." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "You've been signed out — refresh and sign in again." };
+
+  // RLS's `with check` on insert only validates the new row's own user_id —
+  // it can't verify the client-supplied taskId belongs to this user, so
+  // that has to be checked explicitly before inserting.
+  const { data: task } = await supabase
+    .from("tasks")
+    .select("id")
+    .eq("id", taskId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!task) return { error: "Task not found." };
+
+  const { data: lastStep } = await supabase
+    .from("steps")
+    .select("order_index")
+    .eq("task_id", taskId)
+    .order("order_index", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const { error } = await supabase.from("steps").insert({
+    task_id: taskId,
+    user_id: user.id,
+    title,
+    order_index: (lastStep?.order_index ?? -1) + 1,
+    estimated_minutes: estimateMinutes,
+  });
+
+  if (error) {
+    console.error("[addStep] insert failed:", error);
+    return { error: "Couldn't add the step. Try again." };
+  }
+
+  revalidatePath("/");
+  return { error: null };
+}
+
+export async function moveStep(stepId: string, direction: "up" | "down") {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("move_step", {
+    step_id: stepId,
+    move_direction: direction,
+  });
+  if (error) {
+    console.error("[moveStep] rpc failed:", error);
+  }
+  revalidatePath("/");
+}
+
 export async function generatePlan(
   _prev: ActionState,
   formData: FormData,
@@ -126,7 +200,9 @@ export async function generatePlan(
   const candidates: Candidate[] = [];
   for (const t of tasks ?? []) {
     const status = taskStatus(t);
-    if (status === "done") continue;
+    // Query is already scoped to status: "active" tasks, so "backlog" is
+    // unreachable here — excluded anyway to satisfy PlanCandidate's type.
+    if (status === "done" || status === "backlog") continue;
     for (const s of t.steps) {
       if (s.status === "done") continue;
       candidates.push({

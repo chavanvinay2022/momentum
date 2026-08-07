@@ -42,7 +42,27 @@ export default async function Home() {
     plan = { ...planRow, items: items ?? [] };
   }
 
+  const oneYearAgo = new Date();
+  oneYearAgo.setDate(oneYearAgo.getDate() - 365);
+  const oneYearAgoIso = oneYearAgo.toISOString();
+  const { data: completedSteps } = await supabase
+    .from("steps")
+    .select("completed_at")
+    .eq("user_id", user.id)
+    .eq("status", "done")
+    .not("completed_at", "is", null)
+    .gte("completed_at", oneYearAgoIso);
+
+  const completedAtTimestamps = (completedSteps ?? []).map(
+    (s) => s.completed_at!,
+  );
+
   return (
-    <MomentumApp userEmail={user.email ?? ""} tasks={tasks ?? []} plan={plan} />
+    <MomentumApp
+      userEmail={user.email ?? ""}
+      tasks={tasks ?? []}
+      plan={plan}
+      completedAtTimestamps={completedAtTimestamps}
+    />
   );
 }

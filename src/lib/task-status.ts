@@ -12,10 +12,11 @@ export function daysSince(iso: string): number {
  * 3+ days have gone by with no activity on it or its steps.
  */
 export function taskStatus(
-  task: Pick<TaskRow, "deadline" | "last_activity_at" | "steps">,
+  task: Pick<TaskRow, "status" | "deadline" | "last_activity_at" | "steps">,
 ): DerivedTaskStatus {
   const pending = task.steps.filter((s) => s.status !== "done");
   if (pending.length === 0) return "done";
+  if (task.status === "backlog") return "backlog";
   if (task.deadline && new Date(task.deadline).getTime() < Date.now()) {
     return "overdue";
   }
