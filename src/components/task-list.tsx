@@ -3,6 +3,7 @@
 import {
   Archive,
   ArrowUpFromLine,
+  CheckCheck,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -50,7 +51,7 @@ export function TaskList({
   onAdd: () => void;
   onMoveStep: (stepId: string, direction: "up" | "down") => void;
   onSetPriority: (taskId: string, status: "active" | "backlog") => void;
-  variant?: "active" | "backlog";
+  variant?: "active" | "backlog" | "archive";
 }) {
   if (tasks.length === 0) {
     if (variant === "backlog") {
@@ -58,6 +59,14 @@ export function TaskList({
         <div className="m-empty">
           <Archive size={28} />
           <div>Nothing backlogged. Tasks you deprioritize show up here.</div>
+        </div>
+      );
+    }
+    if (variant === "archive") {
+      return (
+        <div className="m-empty">
+          <CheckCheck size={28} />
+          <div>Nothing archived yet. Finish a task and it lands here.</div>
         </div>
       );
     }
@@ -80,13 +89,16 @@ export function TaskList({
     <div>
       {sorted.map((t) => {
         const status = taskStatus(t);
+        const isDone = status === "done";
         return (
-          <div className="m-task" key={t.id}>
+          <div className={"m-task" + (isDone ? " archived" : "")} key={t.id}>
             <div className="m-task-top">
               <div>
                 <div className="m-task-title">{t.title}</div>
                 <div className="m-task-meta">
-                  {(status === "overdue" || status === "stalled") && (
+                  {(status === "overdue" ||
+                    status === "stalled" ||
+                    status === "done") && (
                     <span className={"m-badge " + status}>{status}</span>
                   )}
                   {t.deadline && (
@@ -97,24 +109,29 @@ export function TaskList({
                 </div>
               </div>
               <div style={{ display: "flex", gap: 4 }}>
-                <button
-                  className="m-task-priority"
-                  onClick={() =>
-                    onSetPriority(t.id, t.status === "backlog" ? "active" : "backlog")
-                  }
-                  aria-label={
-                    t.status === "backlog" ? "Move to active" : "Move to backlog"
-                  }
-                  title={
-                    t.status === "backlog" ? "Move to active" : "Move to backlog"
-                  }
-                >
-                  {t.status === "backlog" ? (
-                    <ArrowUpFromLine size={15} />
-                  ) : (
-                    <Archive size={15} />
-                  )}
-                </button>
+                {!isDone && (
+                  <button
+                    className="m-task-priority"
+                    onClick={() =>
+                      onSetPriority(
+                        t.id,
+                        t.status === "backlog" ? "active" : "backlog",
+                      )
+                    }
+                    aria-label={
+                      t.status === "backlog" ? "Move to active" : "Move to backlog"
+                    }
+                    title={
+                      t.status === "backlog" ? "Move to active" : "Move to backlog"
+                    }
+                  >
+                    {t.status === "backlog" ? (
+                      <ArrowUpFromLine size={15} />
+                    ) : (
+                      <Archive size={15} />
+                    )}
+                  </button>
+                )}
                 <button className="m-task-del" onClick={() => onDelete(t.id)}>
                   <Trash2 size={15} />
                 </button>
@@ -143,28 +160,30 @@ export function TaskList({
                     </span>
                     <span className="m-step-time">{s.estimated_minutes}m</span>
                   </button>
-                  <div className="m-step-arrows">
-                    <button
-                      className="m-step-arrow"
-                      onClick={() => onMoveStep(s.id, "up")}
-                      disabled={i === 0}
-                      aria-label="Move step up"
-                    >
-                      <ChevronUp size={13} />
-                    </button>
-                    <button
-                      className="m-step-arrow"
-                      onClick={() => onMoveStep(s.id, "down")}
-                      disabled={i === t.steps.length - 1}
-                      aria-label="Move step down"
-                    >
-                      <ChevronDown size={13} />
-                    </button>
-                  </div>
+                  {!isDone && (
+                    <div className="m-step-arrows">
+                      <button
+                        className="m-step-arrow"
+                        onClick={() => onMoveStep(s.id, "up")}
+                        disabled={i === 0}
+                        aria-label="Move step up"
+                      >
+                        <ChevronUp size={13} />
+                      </button>
+                      <button
+                        className="m-step-arrow"
+                        onClick={() => onMoveStep(s.id, "down")}
+                        disabled={i === t.steps.length - 1}
+                        aria-label="Move step down"
+                      >
+                        <ChevronDown size={13} />
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
-            <AddStepForm taskId={t.id} />
+            {!isDone && <AddStepForm taskId={t.id} />}
             {t.assumption && (
               <div className="m-assumption">Assumed: {t.assumption}</div>
             )}

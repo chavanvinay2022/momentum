@@ -272,6 +272,13 @@ body {
   background: var(--surface-hi);
   color: var(--text-muted);
 }
+.m-badge.done {
+  background: var(--teal-dim);
+  color: var(--teal);
+}
+.m-task.archived {
+  opacity: 0.72;
+}
 .m-task-del,
 .m-task-priority {
   background: none;

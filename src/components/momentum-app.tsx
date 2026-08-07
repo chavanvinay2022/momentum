@@ -9,7 +9,14 @@ import {
   useState,
   useTransition,
 } from "react";
-import { Archive, CalendarDays, LayoutDashboard, ListTodo, Plus } from "lucide-react";
+import {
+  Archive,
+  CalendarDays,
+  CheckCheck,
+  LayoutDashboard,
+  ListTodo,
+  Plus,
+} from "lucide-react";
 import {
   addTask,
   deleteTask,
@@ -30,7 +37,7 @@ import { AddTaskModal } from "@/components/add-task-modal";
 import { MetricsSidebar } from "@/components/metrics-sidebar";
 import { MotivationBanner } from "@/components/motivation-banner";
 
-type Tab = "dashboard" | "tasks" | "backlog" | "plan";
+type Tab = "dashboard" | "tasks" | "backlog" | "archive" | "plan";
 
 const EMPTY_STATE: ActionState = { error: null };
 
@@ -180,11 +187,21 @@ export function MomentumApp({
   }, [optimisticTasks]);
 
   const tasksTabTasks = useMemo(
-    () => optimisticTasks.filter((t) => t.status !== "backlog"),
+    () =>
+      optimisticTasks.filter(
+        (t) => t.status !== "backlog" && taskStatus(t) !== "done",
+      ),
     [optimisticTasks],
   );
   const backlogTabTasks = useMemo(
-    () => optimisticTasks.filter((t) => t.status === "backlog"),
+    () =>
+      optimisticTasks.filter(
+        (t) => t.status === "backlog" && taskStatus(t) !== "done",
+      ),
+    [optimisticTasks],
+  );
+  const archiveTabTasks = useMemo(
+    () => optimisticTasks.filter((t) => taskStatus(t) === "done"),
     [optimisticTasks],
   );
 
@@ -275,6 +292,12 @@ export function MomentumApp({
               <Archive size={15} /> Backlog
             </button>
             <button
+              className={"m-tab" + (tab === "archive" ? " active" : "")}
+              onClick={() => setTab("archive")}
+            >
+              <CheckCheck size={15} /> Archive
+            </button>
+            <button
               className={"m-tab" + (tab === "plan" ? " active" : "")}
               onClick={() => setTab("plan")}
             >
@@ -314,6 +337,18 @@ export function MomentumApp({
               onMoveStep={handleMoveStep}
               onSetPriority={handleSetPriority}
               variant="backlog"
+            />
+          )}
+
+          {tab === "archive" && (
+            <TaskList
+              tasks={archiveTabTasks}
+              onToggleStep={handleToggleStep}
+              onDelete={handleDeleteTask}
+              onAdd={() => setShowAdd(true)}
+              onMoveStep={handleMoveStep}
+              onSetPriority={handleSetPriority}
+              variant="archive"
             />
           )}
 
